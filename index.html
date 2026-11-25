@@ -31,6 +31,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px;borde
 <label>سعر الكاش (جنيه)</label><input id="a_p" inputmode="decimal" placeholder="مثال: 20000">
 <div class="row"><div><label>المقدم</label><input id="a_d" inputmode="decimal" placeholder="0"></div><div><label>عدد الشهور</label><input id="a_n" inputmode="numeric" placeholder="12"></div></div>
 <div class="row"><div><label>القسط الشهري</label><input id="a_m" inputmode="decimal" placeholder="1900"></div><div><label>مصاريف إدارية (مرة واحدة)</label><input id="a_f" inputmode="decimal" placeholder="0"></div></div>
+<label>فايدة الشهادة/الحساب البنكي عندك (% سنوياً) للمقارنة</label><input id="a_c" inputmode="decimal" value="20">
 <div id="a_r"></div>
 <p class="hint">الفايدة السنوية الحقيقية بتتحسب بطريقة IRR (نفس طريقة البنوك) وبتشمل المقدم والمصاريف، مش بس "الفرق في السعر".</p>
 </div>
@@ -69,7 +70,7 @@ function A(){var p=num($("a_p").value),d=num($("a_d").value),n=Math.round(num($(
  var v=verdict(x.ann);
  o.innerHTML='<div class="res '+v[0]+'"><div>الفايدة السنوية الحقيقية</div><div class="big">'+f1(x.ann)+'%</div>'+v[1]+'</div>'
  +'<div class="kv"><span>هتدفع إجمالي</span><b>'+f0(x.tot)+'</b></div><div class="kv"><span>الزيادة عن الكاش</span><b>+'+f0(x.extra)+' ('+f1(x.extra/p*100)+'%)</b></div><div class="kv"><span>متوسط الفايدة الشهرية</span><b>'+f1(x.r*100)+'%</b></div>'
- +'<div class="kv"><span>لو حطيت فلوس الكاش في شهادة 20% سنوياً</span><b>'+(x.ann>20?"التقسيط أغلى":"التقسيط أرخص")+'</b></div>';
+ +'<div class="kv"><span>لو حطيت فلوس الكاش في شهادة بفايدة '+num($("a_c").value)+'% سنوياً</span><b>'+(x.ann>num($("a_c").value)?"التقسيط أغلى 🔴":"التقسيط أرخص 🟢")+'</b></div>';
  $("wa").href="https://wa.me/?text="+encodeURIComponent("عرض التقسيط ده فايدته الحقيقية "+f1(x.ann)+"% في السنة (هندفع "+f0(x.tot)+" بدل "+f0(p)+" كاش). احسب انت كمان: https://mohamedelsayed16399-bit.github.io/aqsatha-ar/")}
 function B(){var P=num($("b_p").value),R=num($("b_r").value)/100,Y=num($("b_y").value),n=Math.round(Y*12),fee=P*num($("b_f").value)/100,t=$("b_t").value,o=$("b_r2");if(!P||!n||(R==0&&t=="red"&&!fee&&!P)){o.innerHTML="";return}
  var m,tot;if(t=="flat"){tot=P*(1+R*Y);m=tot/n}else{var r=R/12;m=r?P*r/(1-Math.pow(1+r,-n)):P/n;tot=m*n}
@@ -85,7 +86,7 @@ function C(){var p=num($("c_p").value),o=$("c_r");var X=[1,2].map(function(i){va
  var h='';X.forEach(function(x,i){var a=p?ann(irr(p-x.d,x.m,x.n)):null;x.a=a;h+='<div class="kv"><span>العرض '+(i+1)+': إجمالي</span><b>'+f0(x.tot)+'</b></div>'+(a!==null?'<div class="kv"><span>فايدته الحقيقية</span><b>'+f1(a)+'%</b></div>':"")});
  var w=p&&X[0].a!==X[1].a?(X[0].a<X[1].a?1:2):(X[0].tot<=X[1].tot?1:2);
  o.innerHTML='<div class="res good"><div>الأرخص</div><div class="big">العرض '+w+'</div>'+(p?"":"(اكتب سعر الكاش عشان تعرف الفايدة الحقيقية)")+'</div>'+h}
-["a_p","a_d","a_n","a_m","a_f"].forEach(function(i){$(i).addEventListener("input",A)});
+["a_p","a_d","a_n","a_m","a_f","a_c"].forEach(function(i){$(i).addEventListener("input",A)});
 ["b_p","b_r","b_y","b_t","b_f"].forEach(function(i){$(i).addEventListener("input",B)});
 ["c_d1","c_m1","c_n1","c_d2","c_m2","c_n2","c_p"].forEach(function(i){$(i).addEventListener("input",C)});
 document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".tabs button").forEach(function(x){x.classList.toggle("on",x==b)});["a","b","c"].forEach(function(t){$(t).classList.toggle("hide",t!=b.dataset.t)})}});
