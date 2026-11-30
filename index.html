@@ -22,7 +22,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px;borde
 .btn{display:block;width:100%;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:700;font-size:15px;margin-top:8px;cursor:pointer;background:#b45309;color:#fff;text-align:center;text-decoration:none}.btn.g{background:#25d366}.btn.l{background:#f8ecd8;color:#7c4a0b}
 .hint{font-size:12px;color:#777;margin-top:4px;line-height:1.6}
 .hide{display:none}
-</style></head><body>
+</style><link rel="manifest" href="manifest.json">
+</head><body>
 <header><h1>💳 قسّطها</h1><small>التقسيط يستاهل ولا لأ؟ اعرف الفايدة الحقيقية قبل ما تمضي</small></header>
 <div class="wrap">
 <div class="tabs"><button class="on" data-t="a">🛒 كاش ولا قسط؟</button><button data-t="b">🏦 قرض بنك</button><button data-t="c">⚖️ قارن عرضين</button></div>
@@ -91,4 +92,8 @@ function C(){var p=num($("c_p").value),o=$("c_r");var X=[1,2].map(function(i){va
 ["c_d1","c_m1","c_n1","c_d2","c_m2","c_n2","c_p"].forEach(function(i){$(i).addEventListener("input",C)});
 document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".tabs button").forEach(function(x){x.classList.toggle("on",x==b)});["a","b","c"].forEach(function(t){$(t).classList.toggle("hide",t!=b.dataset.t)})}});
 $("wa").href="https://wa.me/?text="+encodeURIComponent("احسب الفايدة الحقيقية في التقسيط والقروض: https://mohamedelsayed16399-bit.github.io/aqsatha-ar/");
-</script></body></html>
+</script>
+<script>
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(function(){}); }
+</script>
+</body></html>
