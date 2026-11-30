@@ -23,6 +23,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px;borde
 .hint{font-size:12px;color:#777;margin-top:4px;line-height:1.6}
 .hide{display:none}
 </style><link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
 </head><body>
 <header><h1>💳 قسّطها</h1><small>التقسيط يستاهل ولا لأ؟ اعرف الفايدة الحقيقية قبل ما تمضي</small></header>
 <div class="wrap">
@@ -96,4 +97,15 @@ $("wa").href="https://wa.me/?text="+encodeURIComponent("احسب الفايدة 
 <script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(function(){}); }
 </script>
+<!-- زر تثبيت التطبيق (PWA) -->
+<button id="pwa-install-btn" hidden>تثبيت التطبيق</button>
+<div id="pwa-install-help" hidden>
+  <p><strong>تثبيت يدوي:</strong></p>
+  <ul>
+    <li>أندرويد (Chrome): قائمة ⋮ ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li>
+    <li>آيفون (Safari): زر المشاركة ← «إضافة إلى الشاشة الرئيسية».</li>
+    <li>كمبيوتر (Chrome/Edge): أيقونة التثبيت في شريط العنوان ← «تثبيت».</li>
+  </ul>
+</div>
+<script src="./install.js" defer></script>
 </body></html>
