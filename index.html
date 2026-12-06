@@ -61,6 +61,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px;borde
 <script>
 var $=function(i){return document.getElementById(i)};
 function num(x){x=parseFloat(String(x).replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).replace(",","."));return isFinite(x)?x:0}
+var MAX_AMT=100000000,MAX_MONTHS=600,MAX_RATE=100,MAX_YEARS=50;
+function capErr(o,msg){o.innerHTML='<div class="hint" style="color:#b91c1c;font-weight:700;font-size:13px">⚠️ '+msg+'</div>';return true}
+function badAmt(o,v,label){if(v<0)return capErr(o,label+": الرقم السالب مش منطقي — راجع الخانة");if(v>MAX_AMT)return capErr(o,label+" أكبر من ١٠٠ مليون — غالبًا صفر زيادة، راجع الرقم");return false}
+function badMonths(o,n){if(n<0||n>MAX_MONTHS)return capErr(o,"عدد الشهور لازم يكون بين ١ و٦٠٠ — راجع الرقم");return false}
+function badRate(o,v,label){if(v<0||v>MAX_RATE)return capErr(o,label+" لازم تكون بين ٠٪ و١٠٠٪ سنوياً — راجع الرقم");return false}
 function f0(x){return Math.round(x).toLocaleString("en-US")}
 function f1(x){return x.toLocaleString("en-US",{maximumFractionDigits:1})}
 // monthly rate r such that: financed = sum m/(1+r)^k (k=1..n) + 0 ; financed>0
@@ -70,6 +75,8 @@ function verdict(a){return a<15?["good","😊 فايدة قليلة جداً"]:a
 function calcA(p,d,n,m,fee){var fin=p-d-0;var cost=fin+fee;/* fee paid upfront reduces effective financing */var f2=fin-fee;var r=irr(f2,m,n);return{r:r,ann:ann(r),tot:d+fee+m*n,extra:d+fee+m*n-p,fin:f2}}
 function A(){var p=num($("a_p").value),d=num($("a_d").value),n=Math.round(num($("a_n").value)),m=num($("a_m").value),fee=num($("a_f").value);var o=$("a_r");
  if(!p||!n||!m){o.innerHTML="";return}
+ if(badAmt(o,p,"سعر الكاش")||badAmt(o,d,"المقدم")||badAmt(o,m,"القسط الشهري")||badAmt(o,fee,"المصاريف الإدارية")||badMonths(o,n)||badRate(o,num($("a_c").value),"فايدة الشهادة/الحساب"))return;
+ if(d>=p){capErr(o,"المقدم أكبر من سعر الكاش أو يساويه — مفيش حاجة تتقسّط");return}
  var x=calcA(p,d,n,m,fee);if(x.extra<=0){o.innerHTML='<div class="res good"><div class="big">0%</div>التقسيط ده بدون فايدة 👌</div>';return}
  var v=verdict(x.ann);
  o.innerHTML='<div class="res '+v[0]+'"><div>الفايدة السنوية الحقيقية</div><div class="big">'+f1(x.ann)+'%</div>'+v[1]+'</div>'
@@ -77,6 +84,9 @@ function A(){var p=num($("a_p").value),d=num($("a_d").value),n=Math.round(num($(
  +'<div class="kv"><span>لو حطيت فلوس الكاش في شهادة بفايدة '+num($("a_c").value)+'% سنوياً</span><b>'+(x.ann>num($("a_c").value)?"التقسيط أغلى 🔴":"التقسيط أرخص 🟢")+'</b></div>';
  $("wa").href="https://wa.me/?text="+encodeURIComponent("عرض التقسيط ده فايدته الحقيقية "+f1(x.ann)+"% في السنة (هندفع "+f0(x.tot)+" بدل "+f0(p)+" كاش). احسب انت كمان: https://mohamedelsayed16399-bit.github.io/aqsatha-ar/")}
 function B(){var P=num($("b_p").value),R=num($("b_r").value)/100,Y=num($("b_y").value),n=Math.round(Y*12),fee=P*num($("b_f").value)/100,t=$("b_t").value,o=$("b_r2");if(!P||!n||(R==0&&t=="red"&&!fee&&!P)){o.innerHTML="";return}
+ if(badAmt(o,P,"مبلغ القرض")||badRate(o,R*100,"الفايدة السنوية")||badRate(o,num($("b_f").value),"المصاريف الإدارية %"))return;
+ if(Y<0||Y>MAX_YEARS){capErr(o,"المدة لازم تكون بين سنة و٥٠ سنة — راجع الرقم");return}
+ if(badMonths(o,n))return;
  var m,tot;if(t=="flat"){tot=P*(1+R*Y);m=tot/n}else{var r=R/12;m=r?P*r/(1-Math.pow(1+r,-n)):P/n;tot=m*n}
  var eff=ann(irr(P-fee,m,n)),rows="",bal=P,r2=R/12,int=0;
  if(t=="red"){for(var k=1;k<=n;k++){var i=bal*r2,pr=m-i;bal-=pr;int+=i;if(k<=12||k==n)rows+="<tr><td>"+k+"</td><td>"+f0(m)+"</td><td>"+f0(i)+"</td><td>"+f0(pr)+"</td><td>"+f0(Math.max(bal,0))+"</td></tr>"}}
@@ -87,6 +97,8 @@ function B(){var P=num($("b_p").value),R=num($("b_r").value)/100,Y=num($("b_y").
  +(rows?'<h4 style="margin:12px 0 4px">جدول السداد (أول 12 شهر وآخر شهر)</h4><table><tr><th>شهر</th><th>قسط</th><th>فايدة</th><th>أصل</th><th>باقي</th></tr>'+rows+'</table>':"")}
 function C(){var p=num($("c_p").value),o=$("c_r");var X=[1,2].map(function(i){var d=num($("c_d"+i).value),m=num($("c_m"+i).value),n=Math.round(num($("c_n"+i).value));return{d:d,m:m,n:n,tot:d+m*n}});
  if(!X[0].m||!X[1].m||!X[0].n||!X[1].n){o.innerHTML="";return}
+ if(badAmt(o,p,"سعر الكاش")||badAmt(o,X[0].d,"مقدم العرض الأول")||badAmt(o,X[0].m,"قسط العرض الأول")||badAmt(o,X[1].d,"مقدم العرض التاني")||badAmt(o,X[1].m,"قسط العرض التاني")||badMonths(o,X[0].n)||badMonths(o,X[1].n))return;
+ if(p&&(X[0].d>=p||X[1].d>=p)){capErr(o,"فيه مقدم أكبر من سعر الكاش أو يساويه — مفيش حاجة تتقسّط في العرض ده");return}
  var h='';X.forEach(function(x,i){var a=p?ann(irr(p-x.d,x.m,x.n)):null;x.a=a;h+='<div class="kv"><span>العرض '+(i+1)+': إجمالي</span><b>'+f0(x.tot)+'</b></div>'+(a!==null?'<div class="kv"><span>فايدته الحقيقية</span><b>'+f1(a)+'%</b></div>':"")});
  var w=p&&X[0].a!==X[1].a?(X[0].a<X[1].a?1:2):(X[0].tot<=X[1].tot?1:2);
  o.innerHTML='<div class="res good"><div>الأرخص</div><div class="big">العرض '+w+'</div>'+(p?"":"(اكتب سعر الكاش عشان تعرف الفايدة الحقيقية)")+'</div>'+h}
