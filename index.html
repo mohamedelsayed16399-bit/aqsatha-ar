@@ -78,6 +78,7 @@ function A(){var p=num($("a_p").value),d=num($("a_d").value),n=Math.round(num($(
  if(badAmt(o,p,"سعر الكاش")||badAmt(o,d,"المقدم")||badAmt(o,m,"القسط الشهري")||badAmt(o,fee,"المصاريف الإدارية")||badMonths(o,n)||badRate(o,num($("a_c").value),"فايدة الشهادة/الحساب"))return;
  if(d>=p){capErr(o,"المقدم أكبر من سعر الكاش أو يساويه — مفيش حاجة تتقسّط");return}
  var x=calcA(p,d,n,m,fee);if(x.extra<=0){o.innerHTML='<div class="res good"><div class="big">0%</div>التقسيط ده بدون فايدة 👌</div>';return}
+ if(x.ann>MAX_RATE){capErr(o,"الفايدة السنوية الحقيقية طلعت أكتر من ١٠٠٪ — غالبًا صفر زيادة في القسط الشهري أو سعر الكاش، راجع الأرقام");return}
  var v=verdict(x.ann);
  o.innerHTML='<div class="res '+v[0]+'"><div>الفايدة السنوية الحقيقية</div><div class="big">'+f1(x.ann)+'%</div>'+v[1]+'</div>'
  +'<div class="kv"><span>هتدفع إجمالي</span><b>'+f0(x.tot)+'</b></div><div class="kv"><span>الزيادة عن الكاش</span><b>+'+f0(x.extra)+' ('+f1(x.extra/p*100)+'%)</b></div><div class="kv"><span>متوسط الفايدة الشهرية</span><b>'+f1(x.r*100)+'%</b></div>'
@@ -99,14 +100,14 @@ function C(){var p=num($("c_p").value),o=$("c_r");var X=[1,2].map(function(i){va
  if(!X[0].m||!X[1].m||!X[0].n||!X[1].n){o.innerHTML="";return}
  if(badAmt(o,p,"سعر الكاش")||badAmt(o,X[0].d,"مقدم العرض الأول")||badAmt(o,X[0].m,"قسط العرض الأول")||badAmt(o,X[1].d,"مقدم العرض التاني")||badAmt(o,X[1].m,"قسط العرض التاني")||badMonths(o,X[0].n)||badMonths(o,X[1].n))return;
  if(p&&(X[0].d>=p||X[1].d>=p)){capErr(o,"فيه مقدم أكبر من سعر الكاش أو يساويه — مفيش حاجة تتقسّط في العرض ده");return}
- var h='';X.forEach(function(x,i){var a=p?ann(irr(p-x.d,x.m,x.n)):null;x.a=a;h+='<div class="kv"><span>العرض '+(i+1)+': إجمالي</span><b>'+f0(x.tot)+'</b></div>'+(a!==null?'<div class="kv"><span>فايدته الحقيقية</span><b>'+f1(a)+'%</b></div>':"")});
+ var h='';X.forEach(function(x,i){var a=p?ann(irr(p-x.d,x.m,x.n)):null;x.a=a;h+='<div class="kv"><span>العرض '+(i+1)+': إجمالي</span><b>'+f0(x.tot)+'</b></div>'+(a!==null?'<div class="kv"><span>فايدته الحقيقية</span><b>'+(a>MAX_RATE?'أكتر من ١٠٠٪ — راجع الأرقام':f1(a)+'%')+'</b></div>':"")});
  var w=p&&X[0].a!==X[1].a?(X[0].a<X[1].a?1:2):(X[0].tot<=X[1].tot?1:2);
  o.innerHTML='<div class="res good"><div>الأرخص</div><div class="big">العرض '+w+'</div>'+(p?"":"(اكتب سعر الكاش عشان تعرف الفايدة الحقيقية)")+'</div>'+h}
 function escA(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var SKEY="aqsatha_saved_v1";
 function loadSaved(){try{return JSON.parse(localStorage.getItem(SKEY)||"[]")}catch(e){return[]}}
 function renderSaved(){var l=loadSaved(),o=$("a_saved");if(!l.length){o.innerHTML="";return}
- o.innerHTML='<h4 style="margin:12px 0 4px">عروض محفوظة ('+l.length+')</h4>'+l.map(function(x,i){var c=calcA(x.p,x.d,x.n,x.m,x.fee);return '<div class="kv"><span>'+escA(x.name)+' — '+f0(x.p)+' كاش، '+f0(x.m)+' × '+x.n+' شهر</span><b>'+f1(c.ann)+'%</b></div><div style="display:flex;gap:6px;margin:4px 0 8px"><button class="btn l" style="margin:0" data-load="'+i+'">حمّل</button><button class="btn l" style="margin:0" data-del="'+i+'">امسح</button></div>'}).join("");
+ o.innerHTML='<h4 style="margin:12px 0 4px">عروض محفوظة ('+l.length+')</h4>'+l.map(function(x,i){var c=calcA(x.p,x.d,x.n,x.m,x.fee);return '<div class="kv"><span>'+escA(x.name)+' — '+f0(x.p)+' كاش، '+f0(x.m)+' × '+x.n+' شهر</span><b>'+(c.ann>MAX_RATE?'أكتر من ١٠٠٪؟':f1(c.ann)+'%')+'</b></div><div style="display:flex;gap:6px;margin:4px 0 8px"><button class="btn l" style="margin:0" data-load="'+i+'">حمّل</button><button class="btn l" style="margin:0" data-del="'+i+'">امسح</button></div>'}).join("");
  o.querySelectorAll("[data-load]").forEach(function(b){b.onclick=function(){var x=loadSaved()[+b.dataset.load];if(!x)return;$("a_p").value=x.p;$("a_d").value=x.d;$("a_n").value=x.n;$("a_m").value=x.m;$("a_f").value=x.fee;A();window.scrollTo(0,0)}});
  o.querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){var l2=loadSaved();l2.splice(+b.dataset.del,1);try{localStorage.setItem(SKEY,JSON.stringify(l2))}catch(e){}renderSaved()}})}
 $("a_save").onclick=function(){var p=num($("a_p").value),d=num($("a_d").value),n=Math.round(num($("a_n").value)),m=num($("a_m").value),fee=num($("a_f").value);if(!p||!n||!m)return;var name=prompt("اسم العرض (مثال: موبايل من محل كذا):","عرض "+f0(p));if(!name)return;var l=loadSaved();l.unshift({name:String(name).slice(0,60),p:p,d:d,n:n,m:m,fee:fee});l=l.slice(0,20);try{localStorage.setItem(SKEY,JSON.stringify(l))}catch(e){}renderSaved()};
