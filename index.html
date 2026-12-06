@@ -54,7 +54,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px;borde
 <label>سعر الكاش للسلعة</label><input id="c_p" inputmode="decimal">
 <div id="c_r"></div>
 </div>
-<a class="btn g" id="wa" target="_blank">📲 ابعت التطبيق لصاحبك</a>
+<a class="btn g" id="wa" target="_blank" rel="noopener">📲 ابعت التطبيق لصاحبك</a>
 </div>
 <script>
 var $=function(i){return document.getElementById(i)};
@@ -62,7 +62,7 @@ function num(x){x=parseFloat(String(x).replace(/[٠-٩]/g,function(d){return "٠
 function f0(x){return Math.round(x).toLocaleString("en-US")}
 function f1(x){return x.toLocaleString("en-US",{maximumFractionDigits:1})}
 // monthly rate r such that: financed = sum m/(1+r)^k (k=1..n) + 0 ; financed>0
-function irr(fin,m,n){if(fin<=0||m<=0||n<1||m*n<=fin)return 0;var lo=0,hi=1;for(var i=0;i<100;i++){var r=(lo+hi)/2,pv=0;for(var k=1;k<=n;k++)pv+=m/Math.pow(1+r,k);if(pv>fin)lo=r;else hi=r}return (lo+hi)/2}
+function irr(fin,m,n){if(fin<=0||m<=0||n<1||m*n<=fin)return 0;var lo=0,hi=1;for(var i=0;i<100;i++){var r=(lo+hi)/2,pv=0;for(var k=1;k<=n;k++)pv+=m/Math.pow(1+r,k);if(pv>fin)lo=r;else hi=r}return Math.min((lo+hi)/2,1)/* monthly rate capped at 100% */}
 function ann(r){return (Math.pow(1+r,12)-1)*100}
 function verdict(a){return a<15?["good","😊 فايدة قليلة جداً"]:a<28?["mid","🙂 قريبة من فايدة البنوك"]:a<45?["mid","😐 غالية شوية"]:["bad","😬 فايدة عالية جداً"]}
 function calcA(p,d,n,m,fee){var fin=p-d-0;var cost=fin+fee;/* fee paid upfront reduces effective financing */var f2=fin-fee;var r=irr(f2,m,n);return{r:r,ann:ann(r),tot:d+fee+m*n,extra:d+fee+m*n-p,fin:f2}}
