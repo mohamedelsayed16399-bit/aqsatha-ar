@@ -104,12 +104,25 @@ function C(){var p=num($("c_p").value),o=$("c_r");
  if(badAmt(o,p,"سعر الكاش")||badAmt(o,X[0].d,"مقدم العرض الأول")||badAmt(o,X[0].m,"قسط العرض الأول")||badAmt(o,X[1].d,"مقدم العرض التاني")||badAmt(o,X[1].m,"قسط العرض التاني")||badMonths(o,X[0].n)||badMonths(o,X[1].n))return;
  if(p&&(X[0].d>=p||X[1].d>=p)){capErr(o,"فيه مقدم أكبر من سعر الكاش أو يساويه — مفيش حاجة تتقسّط في العرض ده");return}
  X.forEach(function(x){x.a=p?ann(irr(p-x.d,x.m,x.n)):null});
- var w,byRate=!!(p&&X[0].a!==null&&X[1].a!==null);
- if(byRate)w=X[0].a<X[1].a?0:1;else w=X[0].tot<=X[1].tot?0:1;
- var L=X[w],W=X[1-w];
- var dTot=Math.abs(L.tot-W.tot),dMon=Math.abs(L.m-W.m);
- var rateTxt=byRate?(L.a>MAX_RATE?"أكتر من ١٠٠٪":"فايدته الحقيقية "+f1(L.a)+"% في السنة، والتاني "+f1(W.a)+"%"):"";
- var t='<div class="res good"><div>الأرخص: العرض '+(w+1)+'</div><div class="big">'+f1(L.a!==null&&L.a<=MAX_RATE?L.a:0)+'%</div>'+(byRate?rateTxt+" — أرخص بـ "+f0(dTot)+" جنيه إجمالي":"أرخص بـ "+f0(dTot)+" جنيه إجمالي")+'</div>';
+ var byRate=!!(p&&X[0].a!==null&&X[1].a!==null);
+ var rateWin=byRate?(X[0].a<X[1].a?0:1):null;
+ var totWin=X[0].tot<=X[1].tot?0:1;
+ var dTot=Math.abs(X[0].tot-X[1].tot),dMon=Math.abs(X[0].m-X[1].m);
+ var headline,sub;
+ if(byRate){
+  var Lr=X[rateWin],Wr=X[1-rateWin];
+  if(rateWin===totWin){
+   headline="العرض "+(totWin+1)+" أرخص من الناحيتين";
+   sub="فايدته الحقيقية "+f1(Lr.a)+"% مقابل "+f1(Wr.a)+"% للعرض "+(2-totWin)+"، وإجماليه أقل بـ "+f0(dTot)+" جنيه";
+  }else{
+   headline="فايدة أقل للعرض "+(rateWin+1)+"، وإجمالي أقل للعرض "+(totWin+1);
+   sub="العرض "+(rateWin+1)+" فايدته "+f1(Lr.a)+"% مقابل "+f1(Wr.a)+"% للعرض "+(2-rateWin)+"، بس إجمالي العرض "+(totWin+1)+" أقل بـ "+f0(dTot)+" جنيه — الاختيار على حسب الأهم عندك: فايدة أقل ولا إجمالي أقل";
+  }
+ }else{
+  headline="العرض "+(totWin+1)+" إجماليه أقل";
+  sub="أرخص بـ "+f0(dTot)+" جنيه إجمالي"+(p?"":" — اكتب سعر الكاش عشان تشوف الفايدة الحقيقية");
+ }
+ var t='<div class="res good"><div>'+headline+'</div><div class="big">'+(byRate?f1(X[rateWin].a)+"%":"")+'</div>'+sub+'</div>';
  t+='<table><tr><th></th><th>العرض ١</th><th>العرض ٢</th></tr>'
   +'<tr><td>المقدم</td><td>'+f0(X[0].d)+'</td><td>'+f0(X[1].d)+'</td></tr>'
   +'<tr><td>القسط الشهري</td><td>'+f0(X[0].m)+'</td><td>'+f0(X[1].m)+'</td></tr>'
@@ -117,9 +130,9 @@ function C(){var p=num($("c_p").value),o=$("c_r");
   +'<tr><td>إجمالي السداد</td><td>'+f0(X[0].tot)+'</td><td>'+f0(X[1].tot)+'</td></tr>'
   +'<tr><td>الفايدة الحقيقية</td><td>'+(X[0].a===null?"—":(X[0].a>MAX_RATE?"أكتر من ١٠٠٪":f1(X[0].a)+"%"))+'</td><td>'+(X[1].a===null?"—":(X[1].a>MAX_RATE?"أكتر من ١٠٠٪":f1(X[1].a)+"%"))+'</td></tr></table>';
  if(dMon>0)t+='<div class="kv"><span>الفرق في القسط الشهري</span><b>'+f0(dMon)+' جنيه</b></div>';
- if(X[0].n!==X[1].n)t+='<div class="hint">⚠️ المدة مختلفة: '+X[0].n+' شهر مقابل '+X[1].n+' شهر. العرض الأقصر غالبًا أوفر حتى لو قسطه أعلى.</div>';
+ if(X[0].n!==X[1].n)t+='<div class="hint">⚠️ المدة مختلفة: '+X[0].n+' شهر مقابل '+X[1].n+' شهر — قارن الإجمالي مش القسط.</div>';
  o.innerHTML=t;
- var share=byRate?"العرض "+(w+1)+" أرخص: فايدته الحقيقية "+f1(L.a)+"% مقابل "+f1(W.a)+"% للعرض "+(2-w)+"، والفرق الإجمالي "+f0(dTot)+" جنيه.":"العرض "+(w+1)+" أرخص بـ "+f0(dTot)+" جنيه إجمالي.";
+ var share=headline+": "+sub+".";
  window.__cmpTxt="مقارنة تقسيط على «قسّطها»: "+share+" احسب انت كمان: https://mohamedelsayed16399-bit.github.io/aqsatha-ar/";
  $("c_share").style.display="block";
  $("c_share").onclick=function(){var tx=window.__cmpTxt||"";
