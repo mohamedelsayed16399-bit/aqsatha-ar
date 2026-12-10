@@ -122,7 +122,7 @@ function C(){var p=num($("c_p").value),o=$("c_r");
   headline="العرض "+(totWin+1)+" إجماليه أقل";
   sub="أرخص بـ "+f0(dTot)+" جنيه إجمالي"+(p?"":" — اكتب سعر الكاش عشان تشوف الفايدة الحقيقية");
  }
- var t='<div class="res good"><div>'+headline+'</div><div class="big">'+(byRate?f1(X[rateWin].a)+"%":"")+'</div>'+sub+'</div>';
+ var t='<div class="res good"><div>'+headline+'</div><div class="big">'+(byRate?"أقل فايدة: "+f1(X[rateWin].a)+"%":"")+'</div>'+sub+'</div>';
  t+='<table><tr><th></th><th>العرض ١</th><th>العرض ٢</th></tr>'
   +'<tr><td>المقدم</td><td>'+f0(X[0].d)+'</td><td>'+f0(X[1].d)+'</td></tr>'
   +'<tr><td>القسط الشهري</td><td>'+f0(X[0].m)+'</td><td>'+f0(X[1].m)+'</td></tr>'
