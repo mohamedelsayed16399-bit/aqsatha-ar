@@ -56,6 +56,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px;borde
 <div class="row"><div><label>المقدم</label><input id="c_d2" inputmode="decimal"></div><div><label>القسط الشهري</label><input id="c_m2" inputmode="decimal"></div></div><label>عدد الشهور</label><input id="c_n2" inputmode="numeric">
 <label>سعر الكاش للسلعة</label><input id="c_p" inputmode="decimal">
 <div id="c_r"></div>
+<button class="btn l" id="c_share" type="button" style="display:none">📤 ابعت المقارنة</button>
 </div>
 <a class="btn g" id="wa" target="_blank" rel="noopener">📲 ابعت التطبيق لصاحبك</a>
 </div>
@@ -97,13 +98,35 @@ function B(){var P=num($("b_p").value),R=num($("b_r").value)/100,Y=num($("b_y").
  +'<div class="kv"><span>إجمالي السداد</span><b>'+f0(tot+fee)+'</b></div><div class="kv"><span>إجمالي الفايدة والمصاريف</span><b>'+f0(tot+fee-P)+'</b></div>'
  +(t=="flat"&&R>0?'<div class="hint" style="color:#b91c1c">⚠️ الفايدة الثابتة (flat) فايدتها الفعلية أعلى بكتير من الرقم المكتوب: '+f1(R*100)+'% flat = '+f1(eff)+'% فعلياً.</div>':"")
  +(rows?'<h4 style="margin:12px 0 4px">جدول السداد (أول 12 شهر وآخر شهر)</h4><table><tr><th>شهر</th><th>قسط</th><th>فايدة</th><th>أصل</th><th>باقي</th></tr>'+rows+'</table>':"")}
-function C(){var p=num($("c_p").value),o=$("c_r");var X=[1,2].map(function(i){var d=num($("c_d"+i).value),m=num($("c_m"+i).value),n=Math.round(num($("c_n"+i).value));return{d:d,m:m,n:n,tot:d+m*n}});
- if(!X[0].m||!X[1].m||!X[0].n||!X[1].n){o.innerHTML="";return}
+function C(){var p=num($("c_p").value),o=$("c_r");
+ var X=[1,2].map(function(i){var d=num($("c_d"+i).value),m=num($("c_m"+i).value),n=Math.round(num($("c_n"+i).value));return{d:d,m:m,n:n,tot:d+m*n,a:null}});
+ if(!X[0].m||!X[1].m||!X[0].n||!X[1].n){o.innerHTML="";$("c_share").style.display="none";return}
  if(badAmt(o,p,"سعر الكاش")||badAmt(o,X[0].d,"مقدم العرض الأول")||badAmt(o,X[0].m,"قسط العرض الأول")||badAmt(o,X[1].d,"مقدم العرض التاني")||badAmt(o,X[1].m,"قسط العرض التاني")||badMonths(o,X[0].n)||badMonths(o,X[1].n))return;
  if(p&&(X[0].d>=p||X[1].d>=p)){capErr(o,"فيه مقدم أكبر من سعر الكاش أو يساويه — مفيش حاجة تتقسّط في العرض ده");return}
- var h='';X.forEach(function(x,i){var a=p?ann(irr(p-x.d,x.m,x.n)):null;x.a=a;h+='<div class="kv"><span>العرض '+(i+1)+': إجمالي</span><b>'+f0(x.tot)+'</b></div>'+(a!==null?'<div class="kv"><span>فايدته الحقيقية</span><b>'+(a>MAX_RATE?'أكتر من ١٠٠٪ — راجع الأرقام':f1(a)+'%')+'</b></div>':"")});
- var w=p&&X[0].a!==X[1].a?(X[0].a<X[1].a?1:2):(X[0].tot<=X[1].tot?1:2);
- o.innerHTML='<div class="res good"><div>الأرخص</div><div class="big">العرض '+w+'</div>'+(p?"":"(اكتب سعر الكاش عشان تعرف الفايدة الحقيقية)")+'</div>'+h}
+ X.forEach(function(x){x.a=p?ann(irr(p-x.d,x.m,x.n)):null});
+ var w,byRate=!!(p&&X[0].a!==null&&X[1].a!==null);
+ if(byRate)w=X[0].a<X[1].a?0:1;else w=X[0].tot<=X[1].tot?0:1;
+ var L=X[w],W=X[1-w];
+ var dTot=Math.abs(L.tot-W.tot),dMon=Math.abs(L.m-W.m);
+ var rateTxt=byRate?(L.a>MAX_RATE?"أكتر من ١٠٠٪":"فايدته الحقيقية "+f1(L.a)+"% في السنة، والتاني "+f1(W.a)+"%"):"";
+ var t='<div class="res good"><div>الأرخص: العرض '+(w+1)+'</div><div class="big">'+f1(L.a!==null&&L.a<=MAX_RATE?L.a:0)+'%</div>'+(byRate?rateTxt+" — أرخص بـ "+f0(dTot)+" جنيه إجمالي":"أرخص بـ "+f0(dTot)+" جنيه إجمالي")+'</div>';
+ t+='<table><tr><th></th><th>العرض ١</th><th>العرض ٢</th></tr>'
+  +'<tr><td>المقدم</td><td>'+f0(X[0].d)+'</td><td>'+f0(X[1].d)+'</td></tr>'
+  +'<tr><td>القسط الشهري</td><td>'+f0(X[0].m)+'</td><td>'+f0(X[1].m)+'</td></tr>'
+  +'<tr><td>عدد الشهور</td><td>'+X[0].n+'</td><td>'+X[1].n+'</td></tr>'
+  +'<tr><td>إجمالي السداد</td><td>'+f0(X[0].tot)+'</td><td>'+f0(X[1].tot)+'</td></tr>'
+  +'<tr><td>الفايدة الحقيقية</td><td>'+(X[0].a===null?"—":(X[0].a>MAX_RATE?"أكتر من ١٠٠٪":f1(X[0].a)+"%"))+'</td><td>'+(X[1].a===null?"—":(X[1].a>MAX_RATE?"أكتر من ١٠٠٪":f1(X[1].a)+"%"))+'</td></tr></table>';
+ if(dMon>0)t+='<div class="kv"><span>الفرق في القسط الشهري</span><b>'+f0(dMon)+' جنيه</b></div>';
+ if(X[0].n!==X[1].n)t+='<div class="hint">⚠️ المدة مختلفة: '+X[0].n+' شهر مقابل '+X[1].n+' شهر. العرض الأقصر غالبًا أوفر حتى لو قسطه أعلى.</div>';
+ o.innerHTML=t;
+ var share=byRate?"العرض "+(w+1)+" أرخص: فايدته الحقيقية "+f1(L.a)+"% مقابل "+f1(W.a)+"% للعرض "+(2-w)+"، والفرق الإجمالي "+f0(dTot)+" جنيه.":"العرض "+(w+1)+" أرخص بـ "+f0(dTot)+" جنيه إجمالي.";
+ window.__cmpTxt="مقارنة تقسيط على «قسّطها»: "+share+" احسب انت كمان: https://mohamedelsayed16399-bit.github.io/aqsatha-ar/";
+ $("c_share").style.display="block";
+ $("c_share").onclick=function(){var tx=window.__cmpTxt||"";
+  if(navigator.share){navigator.share({text:tx}).catch(function(){})}
+  else if(navigator.clipboard){navigator.clipboard.writeText(tx).then(function(){$("c_share").textContent="اتنسخت ✅";setTimeout(function(){$("c_share").textContent="📤 ابعت المقارنة"},1800)},function(){})}}
+}
+
 function escA(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var SKEY="aqsatha_saved_v1";
 function loadSaved(){try{return JSON.parse(localStorage.getItem(SKEY)||"[]")}catch(e){return[]}}
@@ -117,6 +140,12 @@ renderSaved();
 ["b_p","b_r","b_y","b_t","b_f"].forEach(function(i){$(i).addEventListener("input",B)});
 ["c_d1","c_m1","c_n1","c_d2","c_m2","c_n2","c_p"].forEach(function(i){$(i).addEventListener("input",C)});
 document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".tabs button").forEach(function(x){x.classList.toggle("on",x==b)});["a","b","c"].forEach(function(t){$(t).classList.toggle("hide",t!=b.dataset.t)})}});
+
+var CKEY="aqsatha_cmp_v1";
+function saveCmp(){try{var d={};["c_d1","c_m1","c_n1","c_d2","c_m2","c_n2","c_p"].forEach(function(i){d[i]=$(i).value});localStorage.setItem(CKEY,JSON.stringify(d))}catch(e){}}
+function loadCmp(){try{var d=JSON.parse(localStorage.getItem(CKEY)||"{}");var any=false;Object.keys(d).forEach(function(k){if($(k)&&d[k]){$(k).value=d[k];any=true}});if(any)C()}catch(e){}}
+["c_d1","c_m1","c_n1","c_d2","c_m2","c_n2","c_p"].forEach(function(i){$(i).addEventListener("input",saveCmp)});
+loadCmp();
 $("wa").href="https://wa.me/?text="+encodeURIComponent("احسب الفايدة الحقيقية في التقسيط والقروض: https://mohamedelsayed16399-bit.github.io/aqsatha-ar/");
 </script>
 <script>
