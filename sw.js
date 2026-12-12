@@ -1,5 +1,5 @@
 // service worker — التحديثات توصل للمستخدم على طول، والأوفلاين لسه شغال
-const CACHE = 'aqsatha-ar-v9';
+const CACHE = 'aqsatha-ar-v10';
 const PREFIX = 'aqsatha-ar-';
 const CORE = ['./', './index.html'];
 function isOwnCache(k) { return k.startsWith(PREFIX) && k !== CACHE; }
